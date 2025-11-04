@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMate - Gérez vos tâches intelligemment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .gradient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 300px;
+            height: 300px;
+            background: #8b5cf6;
+            bottom: 20%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: #06b6d4;
+            top: 50%;
+            right: 10%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        nav a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            margin-left: 30px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #3b82f6;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #3b82f6;
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 50px 50px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-text p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Phone Mockup */
+        .hero-visual {
+            position: relative;
+            animation: fadeInRight 1s ease-out;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .phone-mockup {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            animation: floatPhone 3s ease-in-out infinite;
+        }
+
+        @keyframes floatPhone {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .phone-frame {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .phone-screen {
+            background: #fff;
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 9/19.5;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #1e293b;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .app-screenshot {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px 20px;
+        }
+
+        .task-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.5s ease-out backwards;
+        }
+
+        .task-item:nth-child(1) { animation-delay: 1s; }
+        .task-item:nth-child(2) { animation-delay: 1.2s; }
+        .task-item:nth-child(3) { animation-delay: 1.4s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .floating-icon {
+            position: absolute;
+            animation: floatIcon 4s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) {
+            top: 10%;
+            right: -10%;
+            animation-delay: 0s;
+        }
+
+        .floating-icon:nth-child(2) {
+            bottom: 15%;
+            left: -10%;
+            animation-delay: 1s;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(10px, -10px) rotate(5deg); }
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #fff, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Download Section */
+        .download {
+            padding: 100px 50px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .download-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .download h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .download p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+        }
+
+        .download-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .store-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .store-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .store-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        .store-text {
+            text-align: left;
+        }
+
+        .store-text .small {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .store-text .large {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 40px;
+            }
+
+            .cta-buttons {
+                justify-content: center;
+                flex-direction: column;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-indicator .arrow {
+            width: 30px;
+            height: 30px;
+            border-left: 2px solid rgba(255, 255, 255, 0.5);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            transform: rotate(-45deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">✓</div>
+            TaskMate
+        </div>
+        <nav>
+            <a href="#features">Fonctionnalités</a>
+            <a href="#download">Télécharger</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Organisez votre vie avec TaskMate</h1>
+                <p>L'application de gestion de tâches intelligente qui vous aide à rester productif. Rappels automatiques, catégories, recherche instantanée et 100% offline.</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn btn-primary" onclick="downloadAPK(); return false;">
+                        <span>📱</span>
+                        Télécharger maintenant
+                    </a>
+                    <a href="#features" class="btn btn-secondary">
+                        <span>✨</span>
+                        Découvrir les fonctionnalités
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-icon">
+                    <div class="icon-circle">⏰</div>
+                </div>
+                <div class="floating-icon">
+                    <div class="icon-circle">🔔</div>
+                </div>
+                <div class="phone-mockup">
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <div class="phone-notch"></div>
+                            <div class="app-screenshot">
+                                <div class="task-item">
+                                    <div class="checkbox"></div>
+                                    <div class="task-text">Réunion client à 14h</div>
+                                </div>
+                                <div class="task-item">
+                                    <div class="checkbox"></div>
+                                    <div class="task-text">Acheter des courses</div>
+                                </div>
+                                <div class="task-item">
+                                    <div class="checkbox"></div>
+                                    <div class="task-text">Appeler le médecin</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="arrow"></div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <h2 class="section-title">Fonctionnalités puissantes</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3>Rappels intelligents</h3>
+                <p>Recevez une notification 30 minutes avant chaque échéance. Ne ratez plus jamais une tâche importante.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Recherche instantanée</h3>
+                <p>Trouvez n'importe quelle tâche en quelques secondes avec notre recherche dynamique par titre ou catégorie.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏷️</div>
+                <h3>Catégories personnalisées</h3>
+                <p>Organisez vos tâches avec des catégories personnalisables et une autocomplétion intelligente.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✏️</div>
+                <h3>Édition facile</h3>
+                <p>Modifiez vos tâches en un appui long. Changez le titre, la date, l'heure ou la catégorie en quelques secondes.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌓</div>
+                <h3>Thème adaptatif</h3>
+                <p>Mode clair ou sombre selon vos préférences. Votre choix est sauvegardé automatiquement.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📴</div>
+                <h3>100% Offline</h3>
+                <p>Toutes vos données restent sur votre appareil. Aucune connexion Internet requise, confidentialité garantie.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="download" id="download">
+        <div class="download-content">
+            <h2>Téléchargez TaskMate</h2>
+            <p>Disponible gratuitement sur Android. Commencez à organiser votre vie dès aujourd'hui !</p>
+            <div class="download-buttons">
+                <a href="#" class="store-btn" onclick="downloadAPK(); return false;">
+                    <svg class="store-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+                        <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" fill="url(#gradient1)"/>
+                        <path d="M12 12L2 7L12 2L22 7L12 12Z" fill="url(#gradient2)" opacity="0.8"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="2" y1="2" x2="22" y2="22">
+                                <stop offset="0%" style="stop-color:#3b82f6"/>
+                                <stop offset="100%" style="stop-color:#8b5cf6"/>
+                            </linearGradient>
+                            <linearGradient id="gradient2" x1="2" y1="2" x2="22" y2="12">
+                                <stop offset="0%" style="stop-color:#60a5fa"/>
+                                <stop offset="100%" style="stop-color:#a78bfa"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="store-text">
+                        <div class="small">Télécharger le</div>
+                        <div class="large">Fichier APK</div>
+                    </div>
+                </a>
+                <a href="https://play.google.com/store" class="store-btn" target="_blank">
+                    <svg class="store-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+                        <path d="M6 7.73C6 6.78 6.64 6 7.5 6C7.84 6 8.17 6.12 8.44 6.34L30.83 22.59C31.29 22.95 31.29 23.65 30.83 24.01L8.44 40.26C8.17 40.48 7.84 40.6 7.5 40.6C6.64 40.6 6 39.82 6 38.87V7.73Z" fill="#32BBFF"/>
+                        <path d="M27.91 20.67L8.44 6.34C8.17 6.12 7.84 6 7.5 6C7.37 6 7.24 6.01 7.12 6.04L24.54 23.46L27.91 20.67Z" fill="#32BBFF"/>
+                        <path d="M24.54 23.46L7.12 40.88C7.24 40.91 7.37 40.92 7.5 40.92C7.84 40.92 8.17 40.8 8.44 40.58L27.91 26.25L24.54 23.46Z" fill="#32BBFF"/>
+                        <path d="M8.44 6.34L27.91 20.67L24.54 23.46L7.12 6.04C6.43 6.23 6 6.91 6 7.73V38.87C6 39.69 6.43 40.37 7.12 40.56L24.54 23.46L27.91 26.25L8.44 40.58C8.17 40.8 7.84 40.92 7.5 40.92C6.64 40.92 6 40.14 6 39.19V7.73C6 6.78 6.64 6 7.5 6C7.84 6 8.17 6.12 8.44 6.34Z" fill="#2C9FD9"/>
+                        <path d="M27.91 20.67L31.28 23.46L33.87 21.79C34.64 21.31 34.64 20.15 33.87 19.67L31.28 18L27.91 20.67Z" fill="#29CC5E"/>
+                        <path d="M27.91 26.25L31.28 23.46L33.87 25.13C34.64 25.61 34.64 26.77 33.87 27.25L31.28 28.92L27.91 26.25Z" fill="#D93F21"/>
+                        <path d="M33.87 21.79L31.28 23.46L27.91 20.67L24.54 23.46L27.91 26.25L31.28 23.46L33.87 25.13C34.64 25.61 34.64 26.77 33.87 27.25L31.28 28.92L27.91 26.25L24.54 23.46L27.91 20.67L31.28 23.46L33.87 21.79C34.64 21.31 34.64 20.15 33.87 19.67L31.28 18L27.91 20.67Z" fill="#FFD500"/>
+                        <path d="M8.44 6.34C8.17 6.12 7.84 6 7.5 6C6.64 6 6 6.78 6 7.73V38.87C6 39.82 6.64 40.6 7.5 40.6C7.84 40.6 8.17 40.48 8.44 40.26L30.83 24.01C31.29 23.65 31.29 22.95 30.83 22.59L8.44 6.34Z" fill="url(#playGradient)"/>
+                        <defs>
+                            <linearGradient id="playGradient" x1="6" y1="6" x2="31" y2="40">
+                                <stop offset="0%" style="stop-color:rgba(255,255,255,0.1)"/>
+                                <stop offset="100%" style="stop-color:rgba(0,0,0,0.1)"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="store-text">
+                        <div class="small">Bientôt sur</div>
+                        <div class="large">Google Play</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <p>© 2025 TaskMate. Développé par Elidev</p>
+        <p>Version 2.0.0 | 100% Offline | 0 tracking</p>
+    </footer>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Download APK function
+        function downloadAPK() {
+            // L'APK doit être placé dans le même dossier que index.html
+            // Structure : 
+            // - index.html
+            // - TaskMate-v2.0.0.apk
+            const apkUrl = './TaskMate-v2.0.0.apk';
+            
+            // Créer un élément <a> temporaire pour déclencher le téléchargement
+            const link = document.createElement('a');
+            link.href = apkUrl;
+            link.download = 'TaskMate-v2.0.0.apk';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Afficher une notification stylée
+            showDownloadNotification();
+        }
+
+        // Notification de téléchargement
+        function showDownloadNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+                color: white;
+                padding: 20px 30px;
+                border-radius: 12px;
+                box-shadow: 0 10px 40px rgba(59, 130, 246, 0.5);
+                z-index: 10000;
+                animation: slideInRight 0.5s ease-out;
+                max-width: 350px;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="font-size: 32px;">📥</div>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 5px;">Téléchargement lancé !</div>
+                        <div style="font-size: 14px; opacity: 0.9;">
+                            Pensez à autoriser l'installation d'applications tierces dans vos paramètres Android.
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Retirer la notification après 5 secondes
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 5000);
+        }
+
+        // Ajouter les animations pour la notification
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.8s ease-out';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Parallax effect on hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroVisual = document.querySelector('.hero-visual');
+            if (heroVisual) {
+                heroVisual.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
+        });
+
+        // Add subtle tilt effect on phone mockup
+        const phoneMockup = document.querySelector('.phone-mockup');
+        if (phoneMockup) {
+            document.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                phoneMockup.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-20px)`;
+            });
+        }
+    </script>
+</body>
+</html>
